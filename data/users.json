@@ -1,0 +1,15 @@
+{
+  "users": [
+    {
+      "username": "demo_user",
+      "password": "Password123",
+      "name": "Demo User",
+      "tier": "Bronze",
+      "points": 0,
+      "referrals": [],
+      "email": "demo@example.com",
+      "phone": "1234567890",
+      "created_date": "2025-01-01T00:00:00Z"
+    }
+  ]
+}

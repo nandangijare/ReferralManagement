@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Referral Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <header>
+        <div class="header-content">
+            <h1>Admin Dashboard</h1>
+            <div class="user-info">
+                <span>Admin Panel</span>
+                <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="dashboard-container">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Users</h3>
+                    <p class="stat-number">{{ stats.total_users }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Referrals</h3>
+                    <p class="stat-number">{{ stats.total_referrals }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Pending Referrals</h3>
+                    <p class="stat-number">{{ stats.pending_referrals }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Converted Referrals</h3>
+                    <p class="stat-number">{{ stats.converted_referrals }}</p>
+                </div>
+            </div>
+
+            <div class="actions-section">
+                <div class="action-tabs">
+                    <button class="tab-btn active" onclick="showTab('manage-users')">Manage Users</button>
+                    <button class="tab-btn" onclick="showTab('manage-referrals')">Manage Referrals</button>
+                    <button class="tab-btn" onclick="showTab('manage-counsellors')">Manage Counsellors</button>
+                    <button class="tab-btn" onclick="showTab('reports')">Reports</button>
+                    <button class="tab-btn" onclick="showTab('logs')">Activity Logs</button>
+                </div>
+
+                <div id="manage-users" class="tab-content active">
+                    <div class="section-header">
+                        <h3>User Management</h3>
+                        <div class="header-actions">
+                            <button onclick="showUploadUserCsvModal()" class="btn-secondary">Bulk Upload Users</button>
+                            <button onclick="showAddUserModal()" class="btn-primary">Add New User</button>
+                        </div>
+                    </div>
+                    <div class="users-table">
+                        <table id="users-table">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Name</th>
+                                    <th>Tier</th>
+                                    <th>Points</th>
+                                    <th>Referrals</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-tbody">
+                                <!-- Populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="manage-referrals" class="tab-content">
+                    <div class="section-header">
+                        <h3>Referral Management</h3>
+                        <div class="header-actions">
+                            <button onclick="downloadReport('pending')" class="btn-secondary">Download Pending
+                                Referrals</button>
+                        </div>
+                    </div>
+                    <div class="referrals-table">
+                        <table id="referrals-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Referrer</th>
+                                    <th>Name</th>
+                                    <th>Phone</th>
+                                    <th>Course</th>
+                                    <th>Status</th>
+                                    <th>Points</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="referrals-tbody">
+                                <!-- Populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="manage-counsellors" class="tab-content">
+                    <div class="section-header">
+                        <h3>Counsellor Management</h3>
+                        <button onclick="showAddCounsellorModal()" class="btn-primary">Add New Counsellor</button>
+                    </div>
+                    <div class="counsellors-table">
+                        <table id="counsellors-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="counsellors-tbody">
+                                <!-- Populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="reports" class="tab-content">
+                    <h3>Generate Reports</h3>
+                    <div class="reports-section">
+                        <div class="report-card">
+                            <h4>Weekly Report</h4>
+                            <p>Download referrals from the last 7 days</p>
+                            <button onclick="downloadReport('weekly')" class="btn-secondary">Download Weekly</button>
+                        </div>
+                        <div class="report-card">
+                            <h4>Monthly Report</h4>
+                            <p>Download referrals from the last 30 days</p>
+                            <button onclick="downloadReport('monthly')" class="btn-secondary">Download Monthly</button>
+                        </div>
+                        <div class="report-card">
+                            <h4>All Time Report</h4>
+                            <p>Download all referrals</p>
+                            <button onclick="downloadReport('all')" class="btn-secondary">Download All</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="logs" class="tab-content">
+                    <h3>Activity Logs</h3>
+                    <div class="logs-container">
+                        <div id="logs-content">
+                            Loading logs...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>Add New User</h4>
+                <span class="close" onclick="closeModal('addUserModal')">&times;</span>
+            </div>
+            <form id="add-user-form">
+                <div class="form-group">
+                    <label for="new-username">Username *</label>
+                    <input type="text" id="new-username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="new-name">Full Name *</label>
+                    <input type="text" id="new-name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="new-password">Password *</label>
+                    <input type="password" id="new-password" name="password" required>
+                    <small>8+ characters with at least 1 uppercase and alphanumeric</small>
+                </div>
+                <div class="form-group">
+                    <label for="new-email">Email</label>
+                    <input type="email" id="new-email" name="email">
+                </div>
+                <div class="form-group">
+                    <label for="new-phone">Phone</label>
+                    <input type="tel" id="new-phone" name="phone">
+                </div>
+                <div class="form-group">
+                    <label for="new-counsellor">Assign Counsellor</label>
+                    <select id="new-counsellor" name="counsellor_id">
+                        <option value="">Select Counsellor</option>
+                        <!-- Populated by JavaScript -->
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" onclick="closeModal('addUserModal')">Cancel</button>
+                    <button type="submit">Add User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Referral Modal -->
+    <div id="editReferralModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>Update Referral Status</h4>
+                <span class="close" onclick="closeModal('editReferralModal')">&times;</span>
+            </div>
+            <form id="edit-referral-form">
+                <input type="hidden" id="edit-referral-id" name="id">
+                <div class="form-group">
+                    <label for="edit-status">Status *</label>
+                    <select id="edit-status" name="status" required>
+                        <option value="Pending">Pending</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Converted">Converted</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
+                </div>
+                <div class="form-group" id="admission-amount-group">
+                    <label for="edit-admission-amount">Admission Amount (for Converted status)</label>
+                    <input type="number" id="edit-admission-amount" name="admission_amount" min="0">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" onclick="closeModal('editReferralModal')">Cancel</button>
+                    <button type="submit">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Counsellor Modal -->
+    <div id="addCounsellorModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>Add New Counsellor</h4>
+                <span class="close" onclick="closeModal('addCounsellorModal')">&times;</span>
+            </div>
+            <form id="add-counsellor-form">
+                <div class="form-group">
+                    <label for="counsellor-name">Name *</label>
+                    <input type="text" id="counsellor-name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="counsellor-email">Email *</label>
+                    <input type="email" id="counsellor-email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="counsellor-phone">Phone</label>
+                    <input type="tel" id="counsellor-phone" name="phone">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" onclick="closeModal('addCounsellorModal')">Cancel</button>
+                    <button type="submit">Add Counsellor</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="uploadUserCsvModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>Bulk Upload Users</h4>
+                <span class="close" onclick="closeModal('uploadUserCsvModal')">&times;</span>
+            </div>
+            <div class="csv-info">
+                <p><strong>Required columns:</strong> username, password, name</p>
+                <p><strong>Optional columns:</strong> email, phone, counsellor_id</p>
+                <div style="margin-top: 10px;">
+                    <a href="#" onclick="downloadUserTemplate()">
+                        <i class="fas fa-download"></i> Download CSV Template
+                    </a>
+                </div>
+            </div>
+            <form id="upload-user-csv-form" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="user-csv-file">Choose CSV File</label>
+                    <input type="file" id="user-csv-file" name="file" accept=".csv" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" onclick="closeModal('uploadUserCsvModal')">Cancel</button>
+                    <button type="submit">Upload Users</button>
+                </div>
+            </form>
+            <div id="user-csv-results"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/admin_dashboard.js') }}"></script>
+</body>
+
+</html>

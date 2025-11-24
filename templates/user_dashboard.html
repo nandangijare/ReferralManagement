@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - Referral Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>Referral Dashboard</h1>
+            <div class="user-info">
+                <span>Welcome, {{ user.name }}</span>
+                <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="dashboard-container">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Current Points</h3>
+                    <p class="stat-number">{{ user.points }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Current Tier</h3>
+                    <p class="stat-number tier-{{ user.tier.lower() }}">{{ user.tier }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Referrals</h3>
+                    <p class="stat-number">{{ referrals|length }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Pending Referrals</h3>
+                    <p class="stat-number">{{ referrals|selectattr('status', 'equalto', 'Pending')|list|length }}</p>
+                </div>
+            </div>
+
+            <div class="tier-benefits">
+                <h3>Tier Benefits</h3>
+                <div id="tier-benefits-content">Loading...</div>
+            </div>
+
+            <div class="actions-section">
+                <div class="action-tabs">
+                    <button class="tab-btn active" onclick="showTab('add-referral')">Add Referral</button>
+                    <button class="tab-btn" onclick="showTab('csv-upload')">CSV Upload</button>
+                    <button class="tab-btn" onclick="showTab('my-referrals')">My Referrals</button>
+                </div>
+
+                <div id="add-referral" class="tab-content active">
+                    <h3>Add New Referral</h3>
+                    <form id="referral-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="name">Name *</label>
+                                <input type="text" id="name" name="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="phone">Phone *</label>
+                                <input type="tel" id="phone" name="phone" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="city">City *</label>
+                                <input type="text" id="city" name="city" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Email</label>
+                                <input type="email" id="email" name="email">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="relationship">Relationship *</label>
+                                <select id="relationship" name="relationship" required>
+                                    <option value="">Select Relationship</option>
+                                    <option value="Friend">Friend</option>
+                                    <option value="Relative">Relative</option>
+                                    <option value="Colleague">Colleague</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="qualification">Qualification *</label>
+                                <input type="text" id="qualification" name="qualification" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="course_interested">Course Interested *</label>
+                            <input type="text" id="course_interested" name="course_interested" required>
+                        </div>
+                        <button type="submit">Add Referral</button>
+                    </form>
+                </div>
+
+                <div id="csv-upload" class="tab-content">
+                    <h3>Upload Referrals via CSV</h3>
+                    <div class="csv-info">
+                        <p>Required columns: name, phone, city, relationship, qualification, course_interested</p>
+                        <p>Optional column: email</p>
+                        <a href="#" onclick="downloadTemplate()">Download CSV Template</a>
+                    </div>
+                    <form id="csv-form" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label for="csv-file">Choose CSV File</label>
+                            <input type="file" id="csv-file" name="file" accept=".csv" required>
+                        </div>
+                        <button type="submit">Upload CSV</button>
+                    </form>
+                    <div id="csv-results"></div>
+                </div>
+
+                <div id="my-referrals" class="tab-content">
+                    <h3>My Referrals</h3>
+                    <div class="referrals-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Phone</th>
+                                    <th>City</th>
+                                    <th>Course</th>
+                                    <th>Status</th>
+                                    <th>Points</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for referral in referrals %}
+                                <tr>
+                                    <td>{{ referral.name }}</td>
+                                    <td>{{ referral.phone }}</td>
+                                    <td>{{ referral.city }}</td>
+                                    <td>{{ referral.course_interested }}</td>
+                                    <td><span class="status-{{ referral.status.lower() }}">{{ referral.status }}</span></td>
+                                    <td>{{ referral.points_awarded }}</td>
+                                    <td>{{ referral.created_date[:10] }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/user_dashboard.js') }}"></script>
+</body>
+</html>

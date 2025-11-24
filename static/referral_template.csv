@@ -1,0 +1,5 @@
+name,phone,city,relationship,qualification,course_interested,email
+John Doe,1234567890,New York,Friend,Graduate,Web Development,john@example.com
+Jane Smith,9876543210,Los Angeles,Colleague,MBA,Data Science,jane.smith@example.com
+Mike Johnson,5555555555,Chicago,Relative,Bachelor,Mobile App Development,
+Sarah Wilson,7777777777,Miami,Other,Masters,Digital Marketing,sarah.w@example.com

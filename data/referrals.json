@@ -1,0 +1,20 @@
+{
+  "referrals": [
+    {
+      "id": "ref_001",
+      "referrer": "demo_user",
+      "name": "Jane Smith",
+      "city": "New York",
+      "relationship": "Friend",
+      "qualification": "Graduate",
+      "course_interested": "Web Development",
+      "phone": "9876543210",
+      "email": "jane.smith@example.com",
+      "status": "Pending",
+      "admission_amount": 0,
+      "points_awarded": 50,
+      "created_date": "2025-01-01T12:00:00Z",
+      "updated_date": "2025-01-01T12:00:00Z"
+    }
+  ]
+}
